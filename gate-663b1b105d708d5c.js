@@ -1,4 +1,4 @@
-const options = {"id":"e968ff7a42dc9547","iterations":600000,"salt":"+KBSd/fDNhhbuFxQwWjycg==","iv":"gB2pFh7AqqdxyaBM"};
+const options = {"id":"663b1b105d708d5c","iterations":600000,"salt":"iGqVrxDvwlfDdTo6MO+D6g==","iv":"Jzfas9Lg5mIgkMhj"};
 const base = new URL('./',import.meta.url);
 const storageKey = 'ens-access:'+base.pathname+options.id;
 const bytes = value => Uint8Array.from(atob(value),c=>c.charCodeAt(0));
@@ -19,7 +19,7 @@ async function unlock(raw) {
   const key = await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
   const plain = await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(options.iv)},key,await getArchive());
   const stream = new Blob([plain]).stream().pipeThrough(new DecompressionStream('gzip'));
-  const {pages,files,script} = await new Response(stream).json();
+  const {pages,files} = await new Response(stream).json();
   const route = '/'+location.pathname.slice(base.pathname.length).replace(/^\/+/, '');
   const source = pages[route.endsWith('/') ? route+'index.html' : route];
   if (!source) throw Error('Unknown page');
@@ -33,16 +33,16 @@ async function unlock(raw) {
     const css=decoder.decode(bytes(file.data)).replace(/url\(\s*['"]?(\/[^)'"]+)['"]?\s*\)/g,(match,asset)=>urls[asset]?'url('+urls[asset]+')':match);
     urls[url]=URL.createObjectURL(new Blob([css],{type:file.type}));
   }
-  const mainScript=URL.createObjectURL(new Blob([script],{type:'text/javascript'}));
   for (const element of doc.querySelectorAll('[href],[src]')) {
     const attr=element.hasAttribute('href')?'href':'src';
     const url=element.getAttribute(attr);
     if (!url.startsWith('/') || url.startsWith('//')) continue;
-    element.setAttribute(attr,element.matches('script[type=module]') ? mainScript : urls[url] || new URL(url.slice(1),base).href);
+    element.setAttribute(attr,urls[url] || new URL(url.slice(1),base).href);
   }
   if (!options.openKey) {
     try {sessionStorage.setItem(storageKey,base64(raw));} catch {}
   }
+  window.ensPreview={base:base.href,assets:urls};
   document.open();
   document.write('<!doctype html>'+doc.documentElement.outerHTML);
   document.close();
