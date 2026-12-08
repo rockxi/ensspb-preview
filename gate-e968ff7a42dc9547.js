@@ -1,4 +1,4 @@
-const options = {"id":"be181b868572eaa9","iterations":600000,"salt":"3Vog3Z9Qzswq7BPd+JhVPg==","iv":"IAVdchryMMq7qpJ+"};
+const options = {"id":"e968ff7a42dc9547","iterations":600000,"salt":"+KBSd/fDNhhbuFxQwWjycg==","iv":"gB2pFh7AqqdxyaBM"};
 const base = new URL('./',import.meta.url);
 const storageKey = 'ens-access:'+base.pathname+options.id;
 const bytes = value => Uint8Array.from(atob(value),c=>c.charCodeAt(0));
